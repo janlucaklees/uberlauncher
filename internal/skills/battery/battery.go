@@ -1,16 +1,25 @@
 package battery
 
 import (
+	"errors"
 	"os"
 	"path/filepath"
 	"strconv"
 	"strings"
 	"time"
 
+	"uberlauncher/internal/entry"
 	"uberlauncher/internal/skill"
 )
 
-type BatterySkill struct{}
+const (
+	fullChargeLimit   = 100
+	preservationLimit = 80
+)
+
+type BatterySkill struct {
+	ctx skill.Context
+}
 
 func New() skill.Skill {
 	return &BatterySkill{}
@@ -19,8 +28,48 @@ func New() skill.Skill {
 func (s *BatterySkill) Id() string { return "battery" }
 
 func (s *BatterySkill) Init(ctx skill.Context) {
+	s.ctx = ctx
+
 	ctx.Status.Register("battery:icon", 60*time.Second, batteryIcon)
 	ctx.Status.Register("battery:percentage", 60*time.Second, batteryPercentage)
+
+	if batteryBase() == "" {
+		return
+	}
+
+	if !ctx.Runtime.HasCommand("pkexec") {
+		ctx.Notifier.ReportError(errors.New("pkexec not found"))
+		return
+	}
+
+	ctx.Store.UpsertEntry(entry.Entry{
+		Label: "battery full charge",
+		Run: func(ec entry.Context) {
+			s.setChargeLimit(fullChargeLimit, ec)
+		},
+	})
+	ctx.Store.UpsertEntry(entry.Entry{
+		Label: "battery preservation",
+		Run: func(ec entry.Context) {
+			s.setChargeLimit(preservationLimit, ec)
+		},
+	})
+}
+
+func (s *BatterySkill) setChargeLimit(limit int, ec entry.Context) {
+	base := batteryBase()
+	if base == "" {
+		s.ctx.Notifier.ReportError(errors.New("no battery found"))
+		ec.UI.KeepOpen()
+		return
+	}
+
+	cmd := s.ctx.Runtime.Command("pkexec", "tee", filepath.Join(base, "charge_control_end_threshold"))
+	cmd.Stdin = strings.NewReader(strconv.Itoa(limit))
+	if err := cmd.Run(); err != nil {
+		s.ctx.Notifier.ReportError(err)
+		ec.UI.KeepOpen()
+	}
 }
 
 func batteryBase() string {
