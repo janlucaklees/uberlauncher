@@ -47,6 +47,10 @@ Do not build infrastructure for features that cannot work end-to-end. If a featu
 ### Single Level of Abstraction
 Orchestrating functions read like a table of contents — they name steps and delegate everything. Implementation functions do one concrete thing and know nothing about the bigger picture. Never mix the two in the same function.
 
+### Explaining code
+- Explain Go-specific patterns starting from the TypeScript equivalent.
+- Label every code example with its file path.
+
 ## Performance & Snappiness
 
 Snappiness is a core requirement of this launcher — not a nice-to-have. The launcher is a keystroke-triggered tool and must feel instant.
@@ -77,13 +81,15 @@ type Skill interface {
 }
 
 type Context struct {
-    Runtime  Runtime   // goroutine lifecycle: Go() + HasCommand()
+    Runtime  Runtime   // goroutine and process lifecycle: Go() + HasCommand() + Command()
     Cache    Cache     // namespaced file cache: ReadFile() + WriteFile()
     Notifier Notifier  // UI feedback: Debug() + ReportError() + ReportWarning() + ReportMessage() + SendNotification()
     Config   ConfigMap // map[string]any — skill's section from config.toml
     Store    Store     // entry registration: UpsertEntry()
 }
 ```
+
+Skills run helper commands with `ctx.Runtime.Command("tool", "args")`, never with a context of their own: the runtime stops them on shutdown.
 
 ### Adding a new skill
 
@@ -137,7 +143,6 @@ Dynamic entry updates (store events) are not yet implemented. When a skill needs
 ### SOPs
 - `docs/sop/skill-constructor-pattern.md` — how to add a new skill
 - `docs/sop/go-constructors-are-package-functions.md` — why `New()` on an interface doesn't work
-- `docs/sop/git-commit-message-format.md` — commit message structure and style
 
 ### GWIs
 - `docs/gwi/architecture-who-owns-what.md` — ownership table for every concern in the system

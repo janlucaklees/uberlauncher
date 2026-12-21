@@ -61,7 +61,7 @@ If automated coverage is not practical, document manual verification steps in th
 Keep in mind the current `make lint` typo affects the hook path too when `golangci-lint` is present.
 
 ## Commit & Pull Request Guidelines
-Before creating a commit, read and follow `docs/sop/git-commit-message-format.md`. That SOP is the source of truth for title tense, summary paragraphs, reasoning paragraphs, and trailers.
+Commit messages follow Conventional Commits, which the `commit-msg` hook enforces: a type prefix and an imperative title of at most 72 characters, then a short summary and the reasons for the change.
 
 In PRs, include:
 - What changed and why.
@@ -74,12 +74,11 @@ Never commit secrets. The `todo` skill uses `TODOIST_API_TOKEN`, either from the
 
 ## Design docs
 
-The SOPs and GWIs below are active project instructions, not optional reference material. Before doing work covered by one of these documents, open the relevant file and follow it. In particular, check the commit SOP before every commit, the skill constructor SOP before adding or changing skills, and the ownership/data-flow GWIs before moving responsibilities between packages.
+The SOPs and GWIs below are active project instructions, not optional reference material. Before doing work covered by one of these documents, open the relevant file and follow it. In particular, check the skill constructor SOP before adding or changing skills, and the ownership/data-flow GWIs before moving responsibilities between packages.
 
 ### SOPs
 - `docs/sop/skill-constructor-pattern.md` — how to add a new skill
 - `docs/sop/go-constructors-are-package-functions.md` — why `New()` on an interface doesn't work
-- `docs/sop/git-commit-message-format.md` — commit message structure and style
 
 ### GWIs
 - `docs/gwi/architecture-who-owns-what.md` — ownership table for every concern in the system
