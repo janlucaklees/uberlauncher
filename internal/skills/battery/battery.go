@@ -33,7 +33,7 @@ func (s *BatterySkill) Init(ctx skill.Context) {
 	ctx.Status.Register("battery:icon", 60*time.Second, batteryIcon)
 	ctx.Status.Register("battery:percentage", 60*time.Second, batteryPercentage)
 
-	if batteryBase() == "" {
+	if !hasChargeLimit() {
 		return
 	}
 
@@ -70,6 +70,18 @@ func (s *BatterySkill) setChargeLimit(limit int, ec entry.Context) {
 		s.ctx.Notifier.ReportError(err)
 		ec.UI.KeepOpen()
 	}
+}
+
+// hasChargeLimit reports whether the battery driver lets us set a charge limit.
+// Many laptops expose a battery without this attribute.
+func hasChargeLimit() bool {
+	base := batteryBase()
+	if base == "" {
+		return false
+	}
+
+	_, err := os.Stat(filepath.Join(base, "charge_control_end_threshold"))
+	return err == nil
 }
 
 func batteryBase() string {
